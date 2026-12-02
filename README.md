@@ -36,28 +36,39 @@ scripts/          serial_log.py / serial_cmd.py（串口）、sim_run.py（仿�
 tools/gen_font.py 字库生成器：自动扫源码上屏字符串，改文案后重跑即可
 evidence/         真机与仿真的实测日志
 sim/              仿真截图与日志
+deps/             本地依赖包（不入库，首次构建前用 get-assistant-deps.py 拉取）
+build/            构建产物（不入库）
 ```
 
 ## 构建
 
-依赖 ESP-IDF v5.5.x、LingASR 1.4.0 + LingTTS 0.4.0 配套包（`get-assistant-deps.py` 拉取）。
+依赖 ESP-IDF v5.5.x、LingASR 1.4.0 + LingTTS 0.4.0 配套包（`get-assistant-deps.py` 拉取，约 14 MB，落在 `deps/`，已被 .gitignore 排除）。
 
 ```sh
-python3 get-assistant-deps.py --destination ../lingasr-assistant-1.4.0-demo4-deps
-source "$IDF_PATH/export.sh"
-LING_SDK_DIR=../lingasr-assistant-1.4.0-demo4-deps ./build.sh
+python3 get-assistant-deps.py --destination deps/lingasr-assistant-1.4.0-demo4-deps
+source "$IDF_PATH/export.sh"        # 或你自己的 IDF 激活脚本
+./build.sh
 ```
+
+`build.sh` 依次找 SDK：`LING_SDK_DIR` → `deps/` → 仓库同级目录；构建目录默认 `./build`。`idf.py` 不在 PATH 时会自动退回用 IDF venv 的 python 直接跑 `tools/idf.py`，所以只要 `IDF_PATH` 和 `IDF_PYTHON_ENV_PATH` 在环境里就行。
 
 ## 烧录
 
 首次要写 bootloader、分区表、app 和 6 个模型资源，之后只改 app 用 `app-flash`：
 
 ```sh
-idf.py -p /dev/cu.usbmodem* -B ../build -DLING_SDK_DIR=../lingasr-assistant-1.4.0-demo4-deps flash
-idf.py -p /dev/cu.usbmodem* -B ../build app-flash
+idf.py -p /dev/cu.usbmodem* flash        # 首次
+idf.py -p /dev/cu.usbmodem* app-flash    # 只改 app
 ```
 
-不要 `erase_flash`：模型资源在 0x2a0000 起，重写整片会白等几分钟。分区布局见 `HANDOFF.md`。
+不要 `erase_flash`：模型资源在 0x2a0000 起，重写整片会白等几分钟。分区布局与引脚见 `HANDOFF.md`。
+
+USB-Serial/JTAG 的端口号会变（实测出现过 11201、11101），`scripts/` 下的串口脚本因此**自动探测** `/dev/cu.usbmodem*`，也可以用 `K10_PORT` 指定：
+
+```sh
+python3 scripts/serial_log.py 30 evidence/boot.log    # 复位并抓日志
+python3 scripts/serial_cmd.py 50 evidence/run.log 14:t # 第 14 秒注入命令 t
+```
 
 ## 仿真
 

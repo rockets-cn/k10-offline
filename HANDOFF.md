@@ -81,17 +81,19 @@ printf '5.0 serial t\n' > sim/selftest.script
 
 ## 依赖与构建
 
-- 构建目录 `../build/`（不在项目内），SDK `../../lingasr-port/lingasr-assistant-1.4.0-demo4-deps/`
-- ESP-IDF `/Users/rockets/.espressif/v5.5.4/esp-idf`，激活脚本 `/Users/rockets/.espressif/tools/activate_idf_v5.5.4.sh`（非交互 shell 直调 venv 的 python + `tools/idf.py`）
+- **主副本现为 `~/github/k10-offline`**（GitHub 仓库克隆），SDK 放在 `deps/`，构建目录 `./build`（都在 .gitignore 里）
+- 原开发目录 `/Users/rockets/Documents/Codex/2026-12-01/gen-x/work/k10-offline/k10-parameter-voice` 保留为历史现场，两边同源，改代码前先确认在哪一份上改
+- ESP-IDF `/Users/rockets/.espressif/v5.5.4/esp-idf`，激活脚本 `/Users/rockets/.espressif/tools/activate_idf_v5.5.4.sh`（只设环境变量和 alias，`idf.py` 不是独立命令）
 - **构建必须绕过沙盒**（cmake 删临时文件会被安全规则拦）
 
 ```sh
+cd ~/github/k10-offline
 source /Users/rockets/.espressif/tools/activate_idf_v5.5.4.sh
-/Users/rockets/.espressif/tools/python/v5.5.4/venv/bin/python \
-  /Users/rockets/.espressif/v5.5.4/esp-idf/tools/idf.py -C "$PWD" -B "$PWD/../build" \
-  -DLING_SDK_DIR="$PWD/../../lingasr-port/lingasr-assistant-1.4.0-demo4-deps" build
-# 只改 app：加 -p /dev/cu.usbmodem11201 app-flash
+./build.sh                       # SDK 自动找 deps/，构建到 ./build
+# 只改 app：加 -p /dev/cu.usbmodem11101 app-flash（端口会变，见下）
 ```
+
+串口会变：同一块板不同次枚举出现 11201、11101，因此 `scripts/` 下的脚本自动探测 `/dev/cu.usbmodem*`，或用 `K10_PORT` 指定。
 
 app 分区 0x280000，当前 0x110e00（约 1.07MB），余 57%。
 

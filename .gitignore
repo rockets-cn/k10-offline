@@ -2,6 +2,9 @@
 build/
 sdkconfig.old
 
+# 本地依赖包（LingASR/LingTTS，由 get-assistant-deps.py 拉取，14MB）
+deps/
+
 # 仿真输出（虚拟 flash、录音、注入音频体积大，可随时重跑生成）
 sim/*.bin
 sim/*.wav

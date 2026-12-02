@@ -1,11 +1,28 @@
 #!/usr/bin/env python3
-"""读取 K10 USB Serial/JTAG console 日志并落盘。用法：serial_log.py <seconds> <outfile>"""
+"""读取 K10 USB Serial/JTAG console 日志并落盘。用法：serial_log.py <seconds> <outfile>
+
+串口默认自动探测 /dev/cu.usbmodem*（Linux 为 /dev/ttyACM*），可用 K10_PORT 指定。
+"""
+import glob
+import os
 import sys
 import time
 
 import serial
 
-port = "/dev/cu.usbmodem11201"
+
+def find_port():
+    env = os.environ.get("K10_PORT")
+    if env:
+        return env
+    for pattern in ("/dev/cu.usbmodem*", "/dev/ttyACM*"):
+        found = sorted(glob.glob(pattern))
+        if found:
+            return found[0]
+    sys.exit("找不到串口：插好 USB 线，或用 K10_PORT 指定")
+
+
+port = find_port()
 seconds = float(sys.argv[1]) if len(sys.argv) > 1 else 30.0
 out = sys.argv[2] if len(sys.argv) > 2 else ""
 

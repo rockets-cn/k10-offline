@@ -2,13 +2,29 @@
 """带定时命令注入的串口捕获。
 用法：serial_cmd.py <总秒数> <日志文件> <延迟:命令> ...
 例：serial_cmd.py 90 out.log 12:r 20:p 30:l 45:t
+
+串口默认自动探测 /dev/cu.usbmodem*（Linux 为 /dev/ttyACM*），可用 K10_PORT 指定。
 """
+import glob
+import os
 import sys
 import time
 
 import serial
 
-port = "/dev/cu.usbmodem11201"
+
+def find_port():
+    env = os.environ.get("K10_PORT")
+    if env:
+        return env
+    for pattern in ("/dev/cu.usbmodem*", "/dev/ttyACM*"):
+        found = sorted(glob.glob(pattern))
+        if found:
+            return found[0]
+    sys.exit("找不到串口：插好 USB 线，或用 K10_PORT 指定")
+
+
+port = find_port()
 total = float(sys.argv[1])
 out = sys.argv[2]
 sched = []
