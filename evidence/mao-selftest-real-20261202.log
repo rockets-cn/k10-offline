@@ -1,0 +1,12 @@
+# 真机「兆」误识别复现 · 2026-12-02
+# 串口命令 t 触发内嵌音频 ASR 自检（不碰麦克风）。
+# reference-answer.pcm = TTS 合成的「我的扩展内存有八兆。」，独立参考语音，16kHz/16bit/mono。
+# 期望识别「八兆」，实际识别「八招」——「兆」被 ASR 误识，独立参考与 TTS 合成音可各自复现。
+# 给上游 LingASR 复现用的音频见同目录 mao-reference-answer.wav（即 reference-answer.pcm 加 WAV 头）。
+SELFTEST embedded=25541 samples
+ASR STATUS=0 4758ms TEXT=你有多大的内存
+FAQ TOPIC=ram MATCHED=1 ONLINE=0
+FAQ SPEECH=我的扩展内存有八兆。
+TTS CREATE=0 835ms SYNTH=0 1549ms SAMPLES=28160 PEAK=13425 OVERFLOW=0 IO=97603/4588072
+TTS PLAY=ESP_OK 1638ms PLAYED=28160/28160 INTERRUPTED=0
+REFERENCE STATUS=0 TEXT=我的扩展内存有八招
