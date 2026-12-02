@@ -5,6 +5,13 @@
 - 该副本已做闭环验证：`./build.sh` 从零构建 → `app-flash` → 重启 → 串口 `t` 自检通过（ASR 4722ms / FAQ ram / TTS 28160 样点 / 播放 1629ms 未打断）；`scripts/sim_run.py` 在本目录也能跑（`sim/reloc.png`）。
 - 依赖与路径已去硬编码：SDK 找 `deps/`（`get-assistant-deps.py --destination deps/lingasr-assistant-1.4.0-demo4-deps`）；串口脚本自动探测 `/dev/cu.usbmodem*`（实测会从 11201 变 11101），可用 `K10_PORT` 指定。
 
+## 2026-12-02 界面换 LVGL（本轮）
+- 起因：屏幕上的字有问题——旧的 1bpp 点阵只有 342 字，源码里 **38 个字**（依/赖/化/报/方/向/未/止/结/束/继/长/（）：；…）根本没字形，上屏是空洞；1bpp 也没有抗锯齿。
+- 做法：把 LVGL 8.3.11 源码裁进 `components/lvgl`（去 demos/examples、只留 montserrat_14 与 label 等必需控件，3.6MB），`components/lv_conf.h` 配 16bit RGB565 + `LV_COLOR_16_SWAP=1` + esp_timer 计时 + `LV_USE_FONT_COMPRESSED=0`；新增 `main/k10_ui.c/.h` 做显示驱动与控件；`k10_lcd` 只留初始化和 `k10_lcd_blit`。
+- 字库：`tools/gen_lvgl_fonts.py` 生成 24px/16px 4bpp `--no-compress`（压缩字体会静默不显示，这是 17b54783 记过的坑），字符集自动扫源码，现 522 字。
+- 中文折行：LVGL 只按空格断行，会出「行首逗号」。`wrap_cjk()` 按像素宽度折行 + 行首禁则 + 英文词不劈开 + 超出补省略号；新增串口命令 `x` 做界面自检（不靠麦克风也能验版式）。
+- 验收：仿真 `sim/lvgl9.png`、`sim/lvgl10.png`；真机烧录 1347616 字节 Hash verified，`ui_init=ESP_OK`，`t` 自检 ASR 4753ms → TTS 28160 样点 → 播放 1628ms 未打断。app 0x149020，分区余 49%。
+
 ## Last action
 本轮加屏幕、修断续，仿真验完再上真机，均已通过：
 - **语音断续已修**：TTS 合成 0.74× 实时，旧代码边合成边写 I2S 会 DMA 饿死。改成回调只累积到 PSRAM，`speak()` 返回后整段播（`k10_audio_play_guarded`，B 键可打断），DMA 提到 8×512。真机 67360 样本播 4095ms、47840 样本播 2865ms，用户确认连贯。

@@ -11,7 +11,7 @@
 | 麦克风 | I2S0 全双工 master RX，ES7243 codec（I2C 0x11 ACK），16 kHz/16 bit |
 | 扬声器 | I2S0 TX → 板载功放，eAmp_Gain = 扩展器 port1 bit7 |
 | 按键 | XL9535（0x20）：A = input1 bit4、B = input0 bit2，低有效 |
-| 屏幕 | ILI9341 240×320，SPI2 硬件主机，MADCTL = 0x88 |
+| 屏幕 | ILI9341 240×320，SPI2 硬件主机，MADCTL = 0x88；界面用 LVGL 8.3.11 渲染 |
 
 引脚与坑点见 `HANDOFF.md`。
 
@@ -20,7 +20,7 @@
 - **按住 A 说话**，松开结束录音；自动判停（说完静音 1.2 s 即结束）。
 - 识别 → 查参数卡片 → 合成语音 → 整段播放；屏幕同步显示状态、问句、回答与识别耗时。
 - **B 短按**：打断播报并回到就绪。**长按 B**：跑内嵌音频自检（不依赖麦克风）。
-- 串口（USB-Serial/JTAG）命令：`r` 录 3 s、`p` 播报样例、`l` 声学回环、`t` 内嵌 ASR 自检、`m` 麦克风→ASR 闭环、`k` 读扩展器原始值、`f` 切屏幕方向。
+- 串口（USB-Serial/JTAG）命令：`r` 录 3 s、`p` 播报样例、`l` 声学回环、`t` 内嵌 ASR 自检、`m` 麦克风→ASR 闭环、`k` 读扩展器原始值、`f` 切屏幕方向、`x` 界面自检（超长问句+超长回答，验折行与省略号）。
 
 ## 目录
 
@@ -28,12 +28,15 @@
 main/
   main.c          交互主流程：按键、状态机、屏幕刷新
   k10_board.c/.h  板级：I2C/XL9535、I2S、ES7243 序列、录音、流式播放
-  k10_lcd.c/.h    ILI9341 驱动：区域刷新、中英混排折行（含行首禁则）
-  k10_font.h      点阵字库：342 个 24×24 汉字 + 95 个 ASCII（由 tools/gen_font.py 生成）
+  k10_lcd.c/.h    ILI9341 驱动：面板初始化 + k10_lcd_blit 推像素块（排版不在这里）
+  k10_ui.c/.h     LVGL 界面：显示驱动、控件版式、中文折行与行首禁则
+  fonts/          自动生成的字库：24px / 16px，4bpp 抗锯齿，覆盖源码全部用字
   k10_faq.c/.h    离线参数问答：主题判别、事实卡片、上下文
 partitions.csv    app 与 6 个模型资源的分区表
+components/lvgl/  LVGL 8.3.11 源码（裁掉 demos/examples、只留 14 号内置字与必需控件）
+components/lv_conf.h  LVGL 配置：16bit RGB565、SPI 字节序交换、esp_timer 计时
 scripts/          serial_log.py / serial_cmd.py（串口）、sim_run.py（仿真）
-tools/gen_font.py 字库生成器：自动扫源码上屏字符串，改文案后重跑即可
+tools/gen_lvgl_fonts.py 字库生成器：扫源码上屏字符串 → 抽 Hiragino → lv_font_conv
 evidence/         真机与仿真的实测日志
 sim/              仿真截图与日志
 deps/             本地依赖包（不入库，首次构建前用 get-assistant-deps.py 拉取）
@@ -42,7 +45,7 @@ build/            构建产物（不入库）
 
 ## 构建
 
-依赖 ESP-IDF v5.5.x、LingASR 1.4.0 + LingTTS 0.4.0 配套包（`get-assistant-deps.py` 拉取，约 14 MB，落在 `deps/`，已被 .gitignore 排除）。
+依赖 ESP-IDF v5.5.x（LVGL 已随仓库放在 `components/lvgl`，不需要联网拉组件）、LingASR 1.4.0 + LingTTS 0.4.0 配套包（`get-assistant-deps.py` 拉取，约 14 MB，落在 `deps/`，已被 .gitignore 排除）。
 
 ```sh
 python3 get-assistant-deps.py --destination deps/lingasr-assistant-1.4.0-demo4-deps

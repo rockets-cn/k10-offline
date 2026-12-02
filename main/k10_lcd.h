@@ -1,5 +1,5 @@
 /* K10 板载 ILI9341 240x320 TFT（SPI2，SCLK12/MOSI21/CS14/DC13，无复位脚）
- * 只用硬件 SPI 发像素，DC 用普通 GPIO 翻转；字体为 tools/gen_font.py 生成的点阵。
+ * 只负责面板初始化、背光位和"把像素块推上去"；排版与文字渲染交给 LVGL（k10_ui.c）。
  */
 #pragma once
 
@@ -30,10 +30,8 @@ int k10_lcd_madctl(void);
 
 void k10_lcd_fill(int x, int y, int w, int h, uint16_t color);
 void k10_lcd_clear(uint16_t color);
-/* 单行文本，不做换行；返回实际宽度（像素）。y 为字形顶部。 */
-int k10_lcd_text(int x, int y, const char *utf8, uint16_t fg, uint16_t bg);
-/* 按像素宽度自动折行，最多 max_lines 行；返回实际行数。 */
-int k10_lcd_text_wrap(int x, int y, int w, int line_h, const char *utf8,
-                      uint16_t fg, uint16_t bg, int max_lines);
-/* 文本宽度（像素），用于居中。 */
-int k10_lcd_measure(const char *utf8);
+
+/* 直接把一块 RGB565 像素推到屏幕（给 LVGL flush 用）。
+ * px 指向第一行首字节，像素按大端存放（高字节在前，与面板一致）；
+ * stride_bytes 为相邻两行的字节间隔。区域必须完全在屏内。 */
+void k10_lcd_blit(int x, int y, int w, int h, const uint8_t *px, int stride_bytes);

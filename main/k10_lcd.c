@@ -9,7 +9,6 @@
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 
-#include "k10_font.h"
 
 static const char *TAG = "lcd";
 
@@ -206,167 +205,15 @@ void k10_lcd_fill(int x, int y, int w, int h, uint16_t color) {
 
 void k10_lcd_clear(uint16_t color) { k10_lcd_fill(0, 0, K10_LCD_W, K10_LCD_H, color); }
 
-/* ---------------- 文本 ---------------- */
-
-typedef struct {
-    const uint8_t *bits;
-    int w;
-} glyph_t;
-
-static int cn_lookup(unsigned int cp) {
-    int lo = 0, hi = (int)(sizeof(k10_font_cn_cp) / sizeof(k10_font_cn_cp[0])) - 1;
-    while (lo <= hi) {
-        int mid = (lo + hi) / 2;
-        if (k10_font_cn_cp[mid] == cp) return mid;
-        if (k10_font_cn_cp[mid] < cp) lo = mid + 1; else hi = mid - 1;
-    }
-    return -1;
-}
-
-/* 解码一个 UTF-8 字符，返回字节数；非法字节按 ASCII '?' 处理 */
-static int utf8_next(const char *s, unsigned int *cp) {
-    const unsigned char *p = (const unsigned char *)s;
-    if (p[0] < 0x80) { *cp = p[0]; return 1; }
-    if ((p[0] & 0xE0) == 0xC0 && (p[1] & 0xC0) == 0x80) {
-        *cp = ((unsigned)(p[0] & 0x1F) << 6) | (p[1] & 0x3F);
-        return 2;
-    }
-    if ((p[0] & 0xF0) == 0xE0 && (p[1] & 0xC0) == 0x80 && (p[2] & 0xC0) == 0x80) {
-        *cp = ((unsigned)(p[0] & 0x0F) << 12) | ((unsigned)(p[1] & 0x3F) << 6) | (p[2] & 0x3F);
-        return 3;
-    }
-    if ((p[0] & 0xF8) == 0xF0 && (p[1] & 0xC0) == 0x80 && (p[2] & 0xC0) == 0x80 && (p[3] & 0xC0) == 0x80) {
-        *cp = ((unsigned)(p[0] & 0x07) << 18) | ((unsigned)(p[1] & 0x3F) << 12) |
-              ((unsigned)(p[2] & 0x3F) << 6) | (p[3] & 0x3F);
-        return 4;
-    }
-    *cp = '?';
-    return 1;
-}
-
-static glyph_t glyph_of(unsigned int cp) {
-    if (cp >= 0x20 && cp < 0x7F) {
-        return (glyph_t){k10_font_as[cp - 0x20], k10_font_as_w};
-    }
-    int i = cn_lookup(cp);
-    if (i >= 0) return (glyph_t){k10_font_cn[i], k10_font_cn_w};
-    if (cp == '\t') return (glyph_t){k10_font_as[' ' - 0x20], k10_font_as_w};
-    return (glyph_t){k10_font_as['?' - 0x20], k10_font_as_w};
-}
-
-int k10_lcd_measure(const char *utf8) {
-    int w = 0;
-    const char *p = utf8;
-    while (*p) {
-        unsigned int cp;
-        p += utf8_next(p, &cp);
-        w += glyph_of(cp).w;
-    }
-    return w;
-}
-
-/* 把一行字形画到 (x,y)，宽 w 像素高 24；窗口已由调用方设定。 */
-static void draw_span(int x, int y, int w, const glyph_t *g, int n, uint16_t fg, uint16_t bg) {
-    const int gh = k10_font_cn_h;
-    lcd_window(x, y, w, gh);
-    for (int row = 0; row < gh; ++row) {
-        for (int i = 0; i < w; ++i) put_px(i, bg);
-        int cx = 0;
-        for (int k = 0; k < n; ++k) {
-            int gw = g[k].w;
-            int stride = (gw + 7) / 8;
-            const uint8_t *b = g[k].bits + row * stride;
-            for (int bx = 0; bx < gw; ++bx) {
-                if (b[bx >> 3] & (0x80 >> (bx & 7))) put_px(cx + bx, fg);
-            }
-            cx += gw;
-        }
-        lcd_send(s_line, (size_t)w * 2);
-    }
-}
-
-/* 行首禁则：这些标点不该出现在行首，允许悬挂在上一行行尾 */
-static bool is_cjk_punct(unsigned int cp) {
-    switch (cp) {
-        case 0x3002: case 0x3001: case 0xFF0C: case 0xFF01: case 0xFF1F:
-        case 0xFF1A: case 0xFF1B: case 0xFF09: case 0x300D: case 0x201D:
-            return true;
-        default:
-            return false;
-    }
-}
-
-static int glyphs_of(const char *s, int max, glyph_t *out) {
-    int n = 0;
-    const char *p = s;
-    while (*p && n < max) {
-        unsigned int cp;
-        p += utf8_next(p, &cp);
-        out[n++] = glyph_of(cp);
-    }
-    return n;
-}
-
-static int text_impl(int x, int y, const char *utf8, uint16_t fg, uint16_t bg) {
-    glyph_t g[48];
-    int n = glyphs_of(utf8, 48, g);
-    if (!n) return 0;
-    int w = 0;
-    for (int i = 0; i < n; ++i) w += g[i].w;
-    if (x + w > K10_LCD_W) w = K10_LCD_W - x;
-    if (w <= 0) return 0;
-    draw_span(x, y, w, g, n, fg, bg);
-    return w;
-}
-
-int k10_lcd_text(int x, int y, const char *utf8, uint16_t fg, uint16_t bg) {
-    if (!s_ready || !utf8) return 0;
+/* LVGL 的 flush 只推变化区域，且总在屏内；这里不做裁剪，越界直接丢弃。 */
+void k10_lcd_blit(int x, int y, int w, int h, const uint8_t *px, int stride_bytes) {
+    if (!s_ready || !px || w <= 0 || h <= 0) return;
+    if (x < 0 || y < 0 || x + w > K10_LCD_W || y + h > K10_LCD_H) return;
+    size_t row = (size_t)w * 2;
     lcd_lock();
-    int w = text_impl(x, y, utf8, fg, bg);
-    lcd_unlock();
-    return w;
-}
-
-int k10_lcd_text_wrap(int x, int y, int w, int line_h, const char *utf8,
-                      uint16_t fg, uint16_t bg, int max_lines) {
-    if (!s_ready || !utf8 || max_lines <= 0) return 0;
-    lcd_lock();
-    const char *p = utf8;
-    int line = 0;
-    while (*p && line < max_lines) {
-        /* 贪心取一行：不超过 w 像素 */
-        const char *start = p;
-        int used = 0;
-        const char *q = p;
-        while (*q) {
-            unsigned int cp;
-            int adv = utf8_next(q, &cp);
-            int gw = glyph_of(cp).w;
-            if (used + gw > w) {
-                /* 标点悬挂：让句号/逗号跟在本行末尾，不要掉到下一行开头 */
-                if (used > 0 && is_cjk_punct(cp) && x + used + gw <= K10_LCD_W) {
-                    used += gw;
-                    q += adv;
-                }
-                break;
-            }
-            used += gw;
-            q += adv;
-        }
-        if (!used) {  /* 单字超宽，硬切一个字符（宽度由 k10_lcd_text 裁剪） */
-            unsigned int cp;
-            q = start + utf8_next(start, &cp);
-        }
-        size_t len = (size_t)(q - start);
-        char buf[128];
-        if (len >= sizeof(buf)) len = sizeof(buf) - 1;
-        memcpy(buf, start, len);
-        buf[len] = 0;
-        text_impl(x, y + line * line_h, buf, fg, bg);
-        line++;
-        p = q;
-        while (*p == ' ') p++;
+    lcd_window(x, y, w, h);
+    for (int r = 0; r < h; ++r) {
+        lcd_send(px + (size_t)r * (size_t)stride_bytes, row);
     }
     lcd_unlock();
-    return line;
 }

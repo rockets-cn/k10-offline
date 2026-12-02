@@ -22,6 +22,7 @@
 #include "k10_board.h"
 #include "k10_faq.h"
 #include "k10_lcd.h"
+#include "k10_ui.h"
 #include "lingasr.h"
 #include "lingtts_engine.h"
 
@@ -47,70 +48,38 @@ static size_t trim_silence(int16_t *pcm, size_t n);
 
 /* ---------------- 屏幕 ---------------- */
 
-#define UI_BG K10_COLOR_BG
-#define UI_PANEL K10_COLOR_PANEL
-#define UI_TEXT K10_COLOR_TEXT
-#define UI_STATUS_Y 44
-#define UI_DOT_X 208
-#define UI_Q_LABEL_Y 80
-#define UI_Q_TEXT_X 52
-#define UI_Q_TEXT_Y 80
-#define UI_Q_W (K10_LCD_W - UI_Q_TEXT_X - 8)
-#define UI_A_TEXT_Y 148
-#define UI_A_LINE_H 26
-#define UI_FOOTER_Y 288
-
+/* 版式与控件都在 k10_ui.c 里用 LVGL 搭好，这里只做语义调用。
+ * 早先那套手写 1bpp 点阵只有 342 个字，源码里 38 个字没字形、上屏是空洞，
+ * 换成 LVGL + 扫源码生成的字库后补齐。 */
 static void ui_frame(void) {
-    if (!k10_lcd_ready()) return;
-    k10_lcd_clear(UI_BG);
-    k10_lcd_fill(0, 0, K10_LCD_W, 36, UI_PANEL);
-    k10_lcd_fill(0, 36, K10_LCD_W, 2, K10_COLOR_ACCENT);
-    k10_lcd_text(10, 6, "K10 参数问答", UI_TEXT, UI_PANEL);
-    k10_lcd_text(14, UI_Q_LABEL_Y, "问", K10_COLOR_ACCENT, UI_BG);
-    k10_lcd_fill(8, 136, K10_LCD_W - 16, 2, UI_PANEL);
+    if (!k10_ui_ready()) return;
+    k10_ui_title("K10 参数问答");
 }
 
-/* 状态行：圆点 + 居中文字，颜色即状态色 */
 static void ui_status(const char *text, uint16_t color) {
-    if (!k10_lcd_ready()) return;
-    k10_lcd_text(UI_DOT_X, 6, "●", color, UI_PANEL);
-    k10_lcd_fill(0, UI_STATUS_Y, K10_LCD_W, 24, UI_BG);
-    int w = k10_lcd_measure(text);
-    int x = (K10_LCD_W - w) / 2;
-    if (x < 4) x = 4;
-    k10_lcd_text(x, UI_STATUS_Y, text, color, UI_BG);
+    if (!k10_ui_ready()) return;
+    k10_ui_status(text, color);
 }
 
 static void ui_question(const char *text) {
-    if (!k10_lcd_ready()) return;
-    k10_lcd_fill(UI_Q_TEXT_X, UI_Q_TEXT_Y, UI_Q_W, 52, UI_BG);
-    if (text && *text) {
-        k10_lcd_text_wrap(UI_Q_TEXT_X, UI_Q_TEXT_Y, UI_Q_W, 26, text, UI_TEXT, UI_BG, 2);
-    } else {
-        k10_lcd_text(UI_Q_TEXT_X, UI_Q_TEXT_Y, "-", K10_COLOR_DIM, UI_BG);
-    }
+    if (!k10_ui_ready()) return;
+    k10_ui_question(text);
 }
 
 static void ui_answer(const char *text) {
-    if (!k10_lcd_ready()) return;
-    k10_lcd_fill(8, UI_A_TEXT_Y, K10_LCD_W - 16, 5 * UI_A_LINE_H, UI_BG);
-    if (text && *text) {
-        k10_lcd_text_wrap(12, UI_A_TEXT_Y, 204, UI_A_LINE_H, text, UI_TEXT, UI_BG, 5);
-    }
+    if (!k10_ui_ready()) return;
+    k10_ui_answer(text);
 }
 
 static void ui_footer(const char *text) {
-    if (!k10_lcd_ready()) return;
-    k10_lcd_fill(0, UI_FOOTER_Y, K10_LCD_W, 24, UI_BG);
-    k10_lcd_text(12, UI_FOOTER_Y, text, K10_COLOR_DIM, UI_BG);
+    if (!k10_ui_ready()) return;
+    k10_ui_footer(text);
 }
 
 /* 空闲引导：舞台上是给人看的，不写说明书就没人知道能问什么 */
 static void ui_hint(void) {
-    if (!k10_lcd_ready()) return;
-    k10_lcd_fill(8, UI_A_TEXT_Y, K10_LCD_W - 16, 5 * UI_A_LINE_H, UI_BG);
-    k10_lcd_text_wrap(12, UI_A_TEXT_Y, 204, UI_A_LINE_H,
-                      "可以问我：内存 屏幕 芯片 摄像头 蓝牙 麦克风", 0x9CF3, UI_BG, 5);
+    if (!k10_ui_ready()) return;
+    k10_ui_hint();
 }
 
 /* ---------------- 提示音 ---------------- */
@@ -428,6 +397,18 @@ static void cmd_play(void) {
     ui_status("按住 A 键说话", K10_COLOR_DIM);
 }
 
+/* 屏幕自检：不用麦克风也能验版式——问句超两行、回答超五行、标点禁则、
+ * 省略号、底栏小字。接真机时先按这个看排版，比反复说话省事。 */
+static void cmd_ui_test(void) {
+    printf("CMD ui-test: 渲染超长问句与超长回答\n");
+    ui_status("界面自检", K10_COLOR_WARN);
+    ui_question("这一句故意写得很长很长用来看问句区只排两行的时候会不会截断并且标点不出现在行首");
+    ui_answer("这是一段用来检查回答区折行的长文本：内存 8MB PSRAM，屏幕 240x320，"
+              "芯片 ESP32-S3，摄像头 GC2145，蓝牙、麦克风、六轴、光线、温湿度都在，"
+              "标点不应该跑到行首，超出的部分要收成省略号。");
+    ui_footer("界面自检 · 折行与省略号");
+}
+
 static void cmd_loopback(void) {
     printf("CMD loopback: 播报 \"我的扩展内存有八兆。\" 同时录音 4s\n");
     if (xTaskCreatePinnedToCore(play_task, "player", 16384,
@@ -460,15 +441,16 @@ static void console_task(void *arg) {
             case 'm': cmd_mic_asr(); break;
             case 't': run_selftest(); break;
             case 'k': k10_board_dump_inputs(); break;
+            case 'x': cmd_ui_test(); break;
             case 'f':
                 k10_lcd_flip();
-                ui_frame();
+                k10_ui_redraw();
                 ui_status("按住 A 键说话", K10_COLOR_DIM);
                 ui_footer("方向已切换");
                 printf("CMD flip: MADCTL=0x%02x\n", k10_lcd_madctl());
                 break;
             case 'h':
-                printf("CONSOLE r=录音3s p=播报 l=回环自测 t=内嵌ASR自检 k=按键原始值 f=屏幕方向\n");
+                printf("CONSOLE r=录音3s p=播报 l=回环自测 t=内嵌ASR自检 k=按键原始值 f=屏幕方向 x=界面自检\n");
                 break;
             default: printf("CMD unknown '%c'\n", c); break;
         }
@@ -589,6 +571,8 @@ void app_main(void) {
     if (lerr == ESP_OK) {
         k10_board_backlight(true);
         printf("BOOT backlight=on\n");
+        esp_err_t uerr = k10_ui_init();
+        printf("BOOT ui_init=%s\n", esp_err_to_name(uerr));
     }
 
     s_rec = heap_caps_malloc(LINGASR_MAX_SAMPLES * sizeof(int16_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
