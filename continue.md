@@ -5,7 +5,13 @@
 - 该副本已做闭环验证：`./build.sh` 从零构建 → `app-flash` → 重启 → 串口 `t` 自检通过（ASR 4722ms / FAQ ram / TTS 28160 样点 / 播放 1629ms 未打断）；`scripts/sim_run.py` 在本目录也能跑（`sim/reloc.png`）。
 - 依赖与路径已去硬编码：SDK 找 `deps/`（`get-assistant-deps.py --destination deps/lingasr-assistant-1.4.0-demo4-deps`）；串口脚本自动探测 `/dev/cu.usbmodem*`（实测会从 11201 变 11101），可用 `K10_PORT` 指定。
 
-## 2026-12-02 界面换 LVGL（本轮）
+## 2026-12-02 文档：README 改复现向 + 新增 AGENT.md
+- `tools/gen_lvgl_fonts.py` 之前没进库（只在工作区），README 却引用它 —— 别人 clone 下来根本生成不了字库。已随本次提交补上。
+- 该脚本改成跨平台：字体源自动探测（Hiragino / PingFang / Noto CJK / msyh / simhei），支持 `--font` 与 `K10_FONT`，直接给 .ttf/.otf 时不再需要 fontTools；npx 缺失有明确提示。在本机重跑，字模正文与已提交版本逐字节一致（仅命令行注释里的缓存文件名不同）。
+- README 重写成复现优先：三分钟复现 → 环境要求表 → 改东西怎么重跑 → 排错表 → 六步验收清单。
+- 新增 `AGENT.md`：12 条硬约束（每条对应一个坑）、代码地图、命令、验收、禁区，给 AI 助手改这个仓库时先读。
+
+## 2026-12-02 界面换 LVGL
 - 起因：屏幕上的字有问题——旧的 1bpp 点阵只有 342 字，源码里 **38 个字**（依/赖/化/报/方/向/未/止/结/束/继/长/（）：；…）根本没字形，上屏是空洞；1bpp 也没有抗锯齿。
 - 做法：把 LVGL 8.3.11 源码裁进 `components/lvgl`（去 demos/examples、只留 montserrat_14 与 label 等必需控件，3.6MB），`components/lv_conf.h` 配 16bit RGB565 + `LV_COLOR_16_SWAP=1` + esp_timer 计时 + `LV_USE_FONT_COMPRESSED=0`；新增 `main/k10_ui.c/.h` 做显示驱动与控件；`k10_lcd` 只留初始化和 `k10_lcd_blit`。
 - 字库：`tools/gen_lvgl_fonts.py` 生成 24px/16px 4bpp `--no-compress`（压缩字体会静默不显示，这是 17b54783 记过的坑），字符集自动扫源码，现 522 字。

@@ -15,3 +15,4 @@
 - 版本控制：仓库 <https://github.com/rockets-cn/k10-offline>（public），**主副本 `~/github/k10-offline`**；`deps/`（SDK 14MB）与 `build/` 不入库。原开发目录 Codex/…/k10-parameter-voice 已于 2026-12-02 按用户指示移入废纸篓（`~/.Trash/k10-offline-codex-20261202`），全机只有这一份工作副本。
 - 2026-12-02 迁移验证：在 `~/github/k10-offline` 从零构建（0x110e00，余 57%）→ `app-flash` 写入 → 重启 `board_init=ESP_OK`、codec 0x11、lcd ready、backlight on → 串口 `t` 自检：ASR 4722ms 识别「你有多大的内存」→ FAQ ram → TTS 28160 样点 → 播放 1629ms `ESP_OK` 未打断。与旧目录产物仅差 app 版本串（`v5.5.4-dirty` vs `549292c-dirty`）与镜像尾部哈希。
 - 2026-12-02 换 LVGL：构建 0x149020（2.5MB 分区余 49%，内部堆 ASR 后 97KB 余量）；仿真 `sim/lvgl9.png`（界面自检）与 `sim/lvgl10.png`（自检问答）确认无缺字、无行首标点、无越界；真机 `ui_init=ESP_OK`、`t` 自检 ASR 4753ms → TTS 28160 样点 → 播放 1628ms 未打断。
+- 2026-12-02 文档：`tools/gen_lvgl_fonts.py` 补进库（此前漏提交，README 引用了不存在的文件）；脚本改为跨平台字体探测 + `--font`/`K10_FONT`；README 重写为复现优先，新增 `AGENT.md`（硬约束/代码地图/验收/禁区）。
