@@ -21,9 +21,23 @@ ROM = Path(os.environ.get(
     Path.home() / ".espressif/tools/esp-rom-elfs/20241011/esp32s3_rev0_rom.elf",
 ))
 
+SDK_NAME = "lingasr-assistant-1.4.0-demo4-deps"
+
+
+def default_sdk():
+    """与 build.sh 一致：K10_SDK → 仓库内 deps/ → 仓库同级目录"""
+    env = os.environ.get("K10_SDK")
+    if env:
+        return Path(env)
+    inside = ROOT / "deps" / SDK_NAME
+    if (inside / "manifest.json").exists():
+        return inside
+    return ROOT.parent / SDK_NAME
+
+
 ap = argparse.ArgumentParser()
-ap.add_argument("--build", type=Path, default=ROOT.parent / "build")
-ap.add_argument("--sdk", type=Path, default=ROOT.parent.parent / "lingasr-port/lingasr-assistant-1.4.0-demo4-deps")
+ap.add_argument("--build", type=Path, default=ROOT / "build")
+ap.add_argument("--sdk", type=Path, default=default_sdk())
 ap.add_argument("--out", type=Path, default=ROOT / "sim")
 ap.add_argument("--tag", default="run")
 ap.add_argument("--script", default=None, help="action script file (host actions at emulated times)")
