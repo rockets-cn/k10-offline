@@ -1,5 +1,10 @@
 # Continue — K10 屏幕与语音
 
+## 2026-12-02 真机界面验收通过（本轮收尾）
+- 用户在真机上看过 LVGL 版界面，确认「没有问题，非常完美」：字形清晰无空洞、折行与省略号正常、方向与配色正确。
+- 至此 LVGL 界面这条线闭环：根因（旧点阵字库缺 38 字）→ 换 LVGL 8.3.11 → 字库扫源码生成 522 字 → 自写 wrap_cjk 中文折行 → 仿真验版式 → 真机烧录 → 真人目视确认。
+- 后续改动只需记住 README / AGENT.md 里的两条：改上屏文案必须重跑 `tools/gen_lvgl_fonts.py`；改版式后发串口 `x` 自检。
+
 ## 2026-12-02 仓库化与主副本迁移
 - 已发布 <https://github.com/rockets-cn/k10-offline>；主副本改为 `~/github/k10-offline`，Codex 旧目录保留但不再作为主开发位置。
 - 该副本已做闭环验证：`./build.sh` 从零构建 → `app-flash` → 重启 → 串口 `t` 自检通过（ASR 4722ms / FAQ ram / TTS 28160 样点 / 播放 1629ms 未打断）；`scripts/sim_run.py` 在本目录也能跑（`sim/reloc.png`）。
