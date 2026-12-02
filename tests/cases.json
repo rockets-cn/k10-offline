@@ -1,0 +1,266 @@
+[
+  {
+    "question": "你用什么芯片",
+    "expected": "chip"
+  },
+  {
+    "question": "主控型号是什么",
+    "expected": "chip"
+  },
+  {
+    "question": "你是几核的",
+    "expected": "chip"
+  },
+  {
+    "question": "CPU是什么",
+    "expected": "chip"
+  },
+  {
+    "question": "你的主频是多少",
+    "expected": "clock"
+  },
+  {
+    "question": "CPU跑得多快",
+    "expected": "clock"
+  },
+  {
+    "question": "处理器速度怎么样",
+    "expected": "clock"
+  },
+  {
+    "question": "你有多少内存",
+    "expected": "ram"
+  },
+  {
+    "question": "跑程序能用多少内存",
+    "expected": "ram"
+  },
+  {
+    "question": "PSRAM容量多大",
+    "expected": "ram"
+  },
+  {
+    "question": "你的sram有多少",
+    "expected": "internal_ram"
+  },
+  {
+    "question": "那片上内存呢",
+    "expected": "internal_ram"
+  },
+  {
+    "question": "内部RAM多大",
+    "expected": "internal_ram"
+  },
+  {
+    "question": "闪存有多少",
+    "expected": "flash"
+  },
+  {
+    "question": "FLASH容量多少",
+    "expected": "flash"
+  },
+  {
+    "question": "放程序的空间有多少",
+    "expected": "flash"
+  },
+  {
+    "question": "保存文件的空间多大",
+    "expected": "flash"
+  },
+  {
+    "question": "内存和闪存有什么区别",
+    "expected": "memory_compare"
+  },
+  {
+    "question": "内存跟FLASH一样吗",
+    "expected": "memory_compare"
+  },
+  {
+    "question": "屏幕多大呀",
+    "expected": "display"
+  },
+  {
+    "question": "显示屏几寸",
+    "expected": "display"
+  },
+  {
+    "question": "屏幕的分辨率是多少",
+    "expected": "display"
+  },
+  {
+    "question": "你能拍照吗",
+    "expected": "camera"
+  },
+  {
+    "question": "照片是多少像素",
+    "expected": "camera"
+  },
+  {
+    "question": "摄像头几百万像素",
+    "expected": "camera"
+  },
+  {
+    "question": "可以连接WiFi吗",
+    "expected": "wifi"
+  },
+  {
+    "question": "支持WI-FI吗",
+    "expected": "wifi"
+  },
+  {
+    "question": "你能联网吗",
+    "expected": "wifi"
+  },
+  {
+    "question": "无线网络用哪个频段",
+    "expected": "wifi"
+  },
+  {
+    "question": "你是不是没有蓝牙",
+    "expected": "bluetooth"
+  },
+  {
+    "question": "蓝牙版本多少",
+    "expected": "bluetooth"
+  },
+  {
+    "question": "能连接无线耳机吗",
+    "expected": "bluetooth"
+  },
+  {
+    "question": "板载有哪些传感器",
+    "expected": "sensors"
+  },
+  {
+    "question": "你能测什么",
+    "expected": "sensors"
+  },
+  {
+    "question": "能测环境光吗",
+    "expected": "sensors"
+  },
+  {
+    "question": "有没有加速度传感器",
+    "expected": "sensors"
+  },
+  {
+    "question": "板子有几个麦克风",
+    "expected": "microphone"
+  },
+  {
+    "question": "你能听见我吗",
+    "expected": "microphone"
+  },
+  {
+    "question": "可以录音吗",
+    "expected": "microphone"
+  },
+  {
+    "question": "扬声器多少瓦",
+    "expected": "speaker"
+  },
+  {
+    "question": "喇叭功率多少",
+    "expected": "speaker"
+  },
+  {
+    "question": "你有几颗彩灯",
+    "expected": "rgb"
+  },
+  {
+    "question": "你有几颗LED灯",
+    "expected": "rgb"
+  },
+  {
+    "question": "支持TF卡吗",
+    "expected": "sd"
+  },
+  {
+    "question": "还能插卡扩容吗",
+    "expected": "sd"
+  },
+  {
+    "question": "支持microSD吗",
+    "expected": "sd"
+  },
+  {
+    "question": "可以用电池供电吗",
+    "expected": "power"
+  },
+  {
+    "question": "用什么电源",
+    "expected": "power"
+  },
+  {
+    "question": "屏幕和内存分别多大",
+    "expected": "multiple"
+  },
+  {
+    "question": "wifi和蓝牙都支持吗",
+    "expected": "multiple"
+  },
+  {
+    "question": "现在温度多少",
+    "expected": "live"
+  },
+  {
+    "question": "当前湿度多大",
+    "expected": "live"
+  },
+  {
+    "question": "这会儿温度几度",
+    "expected": "live"
+  },
+  {
+    "question": "测一下温度",
+    "expected": "live"
+  },
+  {
+    "question": "今天会下雨吗",
+    "expected": "unknown"
+  },
+  {
+    "question": "你多少钱",
+    "expected": "unknown"
+  },
+  {
+    "question": "电池容量有多少",
+    "expected": "unknown"
+  },
+  {
+    "question": "屏幕刷新率是多少",
+    "expected": "unknown"
+  },
+  {
+    "question": "蓝牙能传多远",
+    "expected": "unknown"
+  },
+  {
+    "question": "苹果手机的内存多大",
+    "expected": "unknown"
+  },
+  {
+    "question": "树莓派有多少内存",
+    "expected": "unknown"
+  },
+  {
+    "question": "M10内存多少",
+    "expected": "unknown"
+  },
+  {
+    "question": "内核版本是多少",
+    "expected": "unknown"
+  },
+  {
+    "question": "你好",
+    "expected": "greeting"
+  },
+  {
+    "question": "谢谢你",
+    "expected": "thanks"
+  },
+  {
+    "question": "",
+    "expected": "unknown"
+  }
+]

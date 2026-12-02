@@ -1,0 +1,162 @@
+[
+  {
+    "question": "主控用的是哪一款？",
+    "expected": "chip"
+  },
+  {
+    "question": "它是单核还是双核？",
+    "expected": "chip"
+  },
+  {
+    "question": "CPU跑在多少兆赫？",
+    "expected": "clock"
+  },
+  {
+    "question": "运行程序能用到多大的内存？",
+    "expected": "ram"
+  },
+  {
+    "question": "板子内部的SRAM是多少？",
+    "expected": "internal_ram"
+  },
+  {
+    "question": "存放固件的空间有多少？",
+    "expected": "flash"
+  },
+  {
+    "question": "运行内存跟闪存是同一个东西吗？",
+    "expected": "memory_compare"
+  },
+  {
+    "question": "显示屏的清晰度是多少？",
+    "expected": "display"
+  },
+  {
+    "question": "摄像头能拍多少万像素？",
+    "expected": "camera"
+  },
+  {
+    "question": "能加入2.4G无线网络吗？",
+    "expected": "wifi"
+  },
+  {
+    "question": "是不是支持Bluetooth？",
+    "expected": "bluetooth"
+  },
+  {
+    "question": "身上有哪些感应器？",
+    "expected": "sensors"
+  },
+  {
+    "question": "你身上装了几个拾音器？",
+    "expected": "microphone"
+  },
+  {
+    "question": "声音是从多大功率的喇叭出来的？",
+    "expected": "speaker"
+  },
+  {
+    "question": "侧面一共有几盏彩灯？",
+    "expected": "rgb"
+  },
+  {
+    "question": "能插一张TF卡增加容量吗？",
+    "expected": "sd"
+  },
+  {
+    "question": "外出时可以拿电池供电吗？",
+    "expected": "power"
+  },
+  {
+    "question": "请问你的屏幕和摄像头分别是什么参数？",
+    "expected": "multiple"
+  },
+  {
+    "question": "内置内存和扩展内存分别有多大？",
+    "expected": "multiple"
+  },
+  {
+    "question": "主控型号和最高主频都介绍一下。",
+    "expected": "multiple"
+  },
+  {
+    "question": "测一下湿度。",
+    "expected": "live"
+  },
+  {
+    "question": "目前室内温度是多少？",
+    "expected": "live"
+  },
+  {
+    "question": "现在的环境光读数是多少？",
+    "expected": "live"
+  },
+  {
+    "question": "你现在还剩多少运行内存？",
+    "expected": "live"
+  },
+  {
+    "question": "电池还剩多少电？",
+    "expected": "live"
+  },
+  {
+    "question": "我手机摄像头像素多少？",
+    "expected": "unknown"
+  },
+  {
+    "question": "笔记本电脑内存多大？",
+    "expected": "unknown"
+  },
+  {
+    "question": "安卓手机支持蓝牙吗？",
+    "expected": "unknown"
+  },
+  {
+    "question": "树莓派的主频是多少？",
+    "expected": "unknown"
+  },
+  {
+    "question": "今天出门会不会下雨？",
+    "expected": "unknown"
+  },
+  {
+    "question": "帮我打开蓝牙。",
+    "expected": "unknown"
+  },
+  {
+    "question": "请关掉无线网络。",
+    "expected": "unknown"
+  },
+  {
+    "question": "现在给我拍一张照片。",
+    "expected": "unknown"
+  },
+  {
+    "question": "你觉得哪个手机最好用？",
+    "expected": "unknown"
+  },
+  {
+    "question": "K10没有摄像头，对吗？",
+    "expected": "camera"
+  },
+  {
+    "question": "你应该有三十二兆字节的闪存吧？",
+    "expected": "flash"
+  },
+  {
+    "question": "你有多少麦克风和多少颗RGB灯？",
+    "expected": "multiple"
+  },
+  {
+    "question": "谢谢你的介绍。",
+    "expected": "thanks"
+  },
+  {
+    "question": "嗨，你好呀。",
+    "expected": "greeting"
+  },
+  {
+    "question": "再说一遍。",
+    "expected": "unknown"
+  }
+]

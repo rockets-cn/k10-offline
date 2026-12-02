@@ -1,0 +1,176 @@
+--- a/tools/pie_trm.json
++++ b/tools/pie_trm.json
+@@ -12851,55 +12851,56 @@
+  },
+  "MV.QR": {
+   "fields": [
+-   {
+-    "const": "10",
+-    "wpos": 22
+-   },
+-   {
+-    "name": "qu",
+-    "hi": 2,
+-    "lo": 1,
+-    "wpos": 20
+-   },
+-   {
+-    "const": "1111",
+-    "wpos": 16
+-   },
+-   {
+-    "name": "qu",
+-    "hi": 0,
+-    "lo": 0,
+-    "wpos": 15
+-   },
+-   {
+-    "const": "000",
+-    "wpos": 12
+-   },
+-   {
+-    "name": "qs",
+-    "hi": 2,
+-    "lo": 1,
+-    "wpos": 10
+-   },
+-   {
+-    "const": "000",
+-    "wpos": 7
+-   },
+-   {
+-    "name": "qs",
+-    "hi": 0,
+-    "lo": 0,
+-    "wpos": 6
+-   },
+-   {
+-    "const": "00100",
+-    "wpos": 1
+-   }
+-  ],
+-  "width_ok": false,
+-  "pos": 1,
++    {
++      "const": "10",
++      "wpos": 22
++    },
++    {
++      "name": "qu",
++      "hi": 2,
++      "lo": 1,
++      "wpos": 20
++    },
++    {
++      "const": "1111",
++      "wpos": 16
++    },
++    {
++      "name": "qu",
++      "hi": 0,
++      "lo": 0,
++      "wpos": 15
++    },
++    {
++      "const": "000",
++      "wpos": 12
++    },
++    {
++      "name": "qs",
++      "hi": 2,
++      "lo": 1,
++      "wpos": 10
++    },
++    {
++      "const": "0000",
++      "wpos": 6
++    },
++    {
++      "name": "qs",
++      "hi": 0,
++      "lo": 0,
++      "wpos": 5
++    },
++    {
++      "const": "00100",
++      "wpos": 0
++    }
++  ],
++  "width_ok": true,
++  "pos": 0,
+   "syntax": "MV.QR qu, qs",
+   "desc": "This instruction moves the value from the source QR register qs to the target QR register qu.",
+-  "operation": "1    qu = qs\n\n\n\n\nEspressif Systems                                     303                         ESP32-S3 TRM (Version 1.8)\n                                         Submit Documentation Feedback"
+- }
++  "operation": "1    qu = qs\n\n\n\n\nEspressif Systems                                     303                         ESP32-S3 TRM (Version 1.8)\n                                         Submit Documentation Feedback",
++  "len": 3
++}
+ }--- a/xtensa-lx7/src/pie_table.rs
++++ b/xtensa-lx7/src/pie_table.rs
+@@ -223,5 +223,6 @@
+     PieInsn { name: "ee.zero.q", len: 3, mask: 0xcf7fff, value: 0xcd7fa4, fields: &[Field { role: Role::Qa, pieces: &[(2, 1, 20), (0, 0, 15)], signed: false, scale: 1 }], kind: Kind::ZeroQ },
+     PieInsn { name: "ee.zero.qacc", len: 3, mask: 0xffffff, value: 0x250844, fields: &[], kind: Kind::ZeroQacc },
+     PieInsn { name: "ld.qr", len: 3, mask: 0xcf700f, value: 0xcd2004, fields: &[Field { role: Role::Qu, pieces: &[(2, 1, 20), (0, 0, 15)], signed: false, scale: 1 }, Field { role: Role::As, pieces: &[(3, 0, 4)], signed: false, scale: 1 }, Field { role: Role::Imm, pieces: &[(3, 0, 8)], signed: true, scale: 16 }], kind: Kind::LdQr },
++    PieInsn { name: "mv.qr", len: 3, mask: 0xcf73df, value: 0x8f0004, fields: &[Field { role: Role::Qu, pieces: &[(2, 1, 20), (0, 0, 15)], signed: false, scale: 1 }, Field { role: Role::Qs, pieces: &[(2, 1, 10), (0, 0, 5)], signed: false, scale: 1 }], kind: Kind::MvQr },
+     PieInsn { name: "st.qr", len: 3, mask: 0xcf700f, value: 0xcd6004, fields: &[Field { role: Role::Qs, pieces: &[(2, 1, 20), (0, 0, 15)], signed: false, scale: 1 }, Field { role: Role::As, pieces: &[(3, 0, 4)], signed: false, scale: 1 }, Field { role: Role::Imm, pieces: &[(3, 0, 8)], signed: true, scale: 16 }], kind: Kind::StQr },
+ ];
+--- a/xtensa-lx7/src/pie.rs
++++ b/xtensa-lx7/src/pie.rs
+@@ -200,7 +200,7 @@
+         Kind::Xorq => setq!(Qa, q!(Qx) ^ q!(Qy)),
+         Kind::Notq => setq!(Qa, !q!(Qx)),
+         Kind::Vsl32 => { let s = q!(Qs); let mut r = 0u128; for k in 0..4 { let v = lane_u(s, 32, k) as u32; set_lane(&mut r, 32, k, if sar >= 32 { 0 } else { (v << sar) as u64 }); } setq!(Qa, r); }
+-        Kind::Vsr32 => { let s = q!(Qs); let mut r = 0u128; for k in 0..4 { let v = lane_u(s, 32, k) as u32; set_lane(&mut r, 32, k, if sar >= 32 { 0 } else { (v >> sar) as u64 }); } setq!(Qa, r); }
++        Kind::Vsr32 => { let s = q!(Qs); let mut r = 0u128; for k in 0..4 { let v = lane(s, 32, k) as i32; set_lane(&mut r, 32, k, (v >> sar.min(31)) as u32 as u64); } setq!(Qa, r); }
+         Kind::Slcxxp | Kind::Slci => { let sh = if p.kind == Kind::Slci { (o.get(Sar) as u32 + 1) * 8 } else { ((ar!(As) & 0xf) + 1) * 8 }; let (q0, q1) = (q!(Qs0), q!(Qs1)); let (lo, hi) = if sh >= 128 { (0, q0) } else { (q0 << sh, (q1 << sh) | (q0 >> (128 - sh))) }; setq!(Qs0, lo); setq!(Qs1, hi); if p.kind == Kind::Slcxxp { post!(Mode::Xp); } }
+         Kind::Srcxxp | Kind::Srci => { let sh = if p.kind == Kind::Srci { (o.get(Sar) as u32 + 1) * 8 } else { ((ar!(As) & 0xf) + 1) * 8 }; let (q0, q1) = (q!(Qs0), q!(Qs1)); let (lo, hi) = if sh >= 128 { (q1, 0) } else { ((q0 >> sh) | (q1 << (128 - sh)), q1 >> sh) }; setq!(Qs0, lo); setq!(Qs1, hi); if p.kind == Kind::Srcxxp { post!(Mode::Xp); } }
+         Kind::SrcQ { qup, ld: ldm } => {
+--- a/xtensa-lx7/tests/isa_regressions.rs
++++ b/xtensa-lx7/tests/isa_regressions.rs
+@@ -147,3 +147,46 @@
+     assert_eq!(cpu.qr[4], u128::from_le_bytes([0xa5; 16]));
+     assert_eq!(cpu.get_ar(2), BASE + 0x63);
+ }
++
++// Independent oracle: all 64 operands assembled by ESP-IDF Xtensa esp-14.2.0_20260121.
++// MV.QR copies the complete 128-bit source; TRM v1.8, MV.QR instruction.
++#[test]
++fn mv_qr_copies_every_register_pair() {
++    for dst in 0..8_u32 { for src in 0..8_u32 {
++        let raw = 0x8f0004_u32 | (dst >> 1) << 20 | (dst & 1) << 15 | (src >> 1) << 10 | (src & 1) << 5;
++        let insn = decode(BASE, raw.to_le_bytes());
++        assert_eq!((insn.op, insn.len), (Op::Pie, 3), "{raw:06x}");
++        assert_eq!(pie::format(insn.raw, insn.imm as usize), format!("mv.qr\tq{dst}, q{src}"));
++        let mut cpu = Cpu::new(0); cpu.pc = BASE; cpu.ps = 0; cpu.cpenable = 1 << 3;
++        for i in 0..8 { cpu.qr[i] = (0x0123456789abcdef_u128 << 64 | 0xfedcba9876543210) ^ (i as u128 * 0x100000000000000010001); }
++        let before = cpu.qr;
++        let mut ram = FlatRam::new(BASE, 0x100); ram.mem[..4].copy_from_slice(&raw.to_le_bytes());
++        step(&mut cpu, &mut ram).unwrap();
++        let mut expected = before; expected[dst as usize] = before[src as usize];
++        assert_eq!(cpu.qr, expected);
++        assert_eq!(cpu.pc, BASE + 3);
++    }}
++}
++
++// ESP32-S3 TRM v1.8 EE.VSR.32: sign-bit padding for all six SAR bits.
++#[test]
++fn vsr32_sign_extends_negative_lanes_at_sar_boundaries() {
++    for shift in [0, 1, 15, 31, 32, 63] {
++        for dst in [1, 2] {
++            for jit in [false, true] {
++                let raw = 0xcd3f84_u32 | (dst << 4) | (1 << 15); // ee.vsr.32 q{dst}, q1
++                let mut cpu = Cpu::new(0); cpu.pc = BASE; cpu.ps = 0; cpu.cpenable = 1 << 3;
++                cpu.sar = shift; cpu.blocks.jit_enabled = jit;
++                let values = [i32::MIN, -123456789, -1, i32::MAX];
++                cpu.qr[1] = u128::from_le_bytes(values.into_iter().flat_map(i32::to_le_bytes).collect::<Vec<_>>().try_into().unwrap());
++                let before = cpu.qr;
++                let expected = u128::from_le_bytes(values.into_iter().flat_map(|x| (x >> shift.min(31)).to_le_bytes()).collect::<Vec<_>>().try_into().unwrap());
++                let mut ram = FlatRam::new(BASE, 0x100); ram.mem[..4].copy_from_slice(&raw.to_le_bytes());
++                xtensa_lx7::block::run_block(&mut cpu, &mut ram, 1);
++                assert_eq!(cpu.qr[dst as usize], expected, "SAR={shift}, dst={dst}, jit={jit}");
++                if dst != 1 { assert_eq!(cpu.qr[1], before[1]); }
++                assert_eq!(cpu.sar, shift);
++            }
++        }
++    }
++}

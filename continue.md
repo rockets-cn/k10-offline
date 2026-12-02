@@ -1,0 +1,49 @@
+# Continue — K10 屏幕与语音
+
+## Last action
+本轮加屏幕、修断续，仿真验完再上真机，均已通过：
+- **语音断续已修**：TTS 合成 0.74× 实时，旧代码边合成边写 I2S 会 DMA 饿死。改成回调只累积到 PSRAM，`speak()` 返回后整段播（`k10_audio_play_guarded`，B 键可打断），DMA 提到 8×512。真机 67360 样本播 4095ms、47840 样本播 2865ms，用户确认连贯。
+- **屏幕已亮**：新增 `k10_lcd.c/.h`（SPI2 硬件主机 + 手写 ILI9341 序列）+ `k10_font.h`（`tools/gen_font.py` 生成 342 字 24×24 + 95 ASCII 12×24，27KB）。MADCTL 实测 **0x88** 才正（0x48=180°、0xC8=左右镜像、0x08=上下镜像）。
+- 真人验收：问「你的屏幕是多少？」→ FAQ display → 播报正确，屏幕排版正常。
+
+## Next action
+可选优化，非阻塞：
+- 回答区固定 5 行、顶部对齐，短回答下半屏空；若要收紧，可按实际行数动态偏移（注意保持局部刷新）。
+- 识别偶发不准（「你有没有天赋干」→ unknown），属 ASR 短句/远场不稳，暂无可调参数。
+- 联网补充仍是空位（`reply.online_candidate` 已留标记，未接云）。
+
+## 仿真方法（本轮建立）
+```sh
+/usr/bin/python3 scripts/sim_run.py --tag boot --exit-on "READY"          # 启动 + 截图
+printf '5.0 serial t\n' > sim/selftest.script
+/usr/bin/python3 scripts/sim_run.py --tag ui --script sim/selftest.script --exit-on "TTS PLAY"
+```
+- `--board unihiker-k10` 已建模 ILI9341 与 XL9535（`press btnA`），`--tft-png` 出截图、`--wav` 出音频。
+- 已知限制：没有 ES7243 模型、`--mic-wav` 注入后 I2S RX 仍取不到帧 → **录音只能真机验**；仿真 TTS 合成 545ms，复现不了真机断续。
+- `--serial` 在启动时注入，早于 ASR 创建 → 会得到 `LINGASR_INVALID_ARG`；定时注入用 `--script`。
+
+## 已做的电平处理
+- 板载麦克风比 TTS 原始电平低约 16dB。录音后按峰值归一到约 -4dBFS（上限 8 倍，`normalize_pcm`），再掐首尾静音（`trim_silence`）。
+- 扬声器自放自录（命令 m/l）识别不准属测试手段局限，不能据此判定人工语音也不行。
+
+## 调参点（有据可查）
+- 屏幕方向：串口 `f` 循环 0x88→0xC8→0x48→0x08；改默认值在 `k10_lcd.c` 的 ILI_INIT `{0x36, 1, 0x88}`。
+- 颜色偏红蓝：同一条 MADCTL 去掉/加上 0x08（BGR 位）。
+- 字库缺字显示为 `?`：往 `tools/gen_font.py` 的 UI_TEXT 补词后重新生成（脚本也会自动扫三个 .c 的可见字符串）。
+- 麦克风太小声：`normalize_pcm` 已自动补增益（上限 8 倍），真人语音实测只需 x2。
+- 扬声器失真：`K10_SPK_DIV` 由 1 改 2。
+- 回答前静默长：合成期无声音（1~2s），若要填，可在合成前放一段提示音。
+- 识别太慢：ASR 固定 4s 窗口，4.7s 是下限；双核实测无提速，别在这上面花时间。
+
+## Open threads
+- XL9535（0x20）**不支持连续读自增**：读 input0/input1 必须分两次事务，否则 input1 会拿到 input0 的值，导致 A 键被判为常按。
+- 两个任务同时刷屏会撞 `spi_device_polling_end` 的 cur_cs 断言（已用互斥锁解决）；也不能用 `spi_device_acquire_bus` 包 `spi_device_polling_transmit`。
+- 录音循环必须在 I2S RX 无数据时超时退出（已加 1.5s stall 判据），否则帧数不增长会挂死。
+- 真实麦克风在**右声道（ch=1）**：录音必须按语音段能量选声道。
+- ASR 对容量单位「兆」回听仍写成「招/丈」，独立参考语音同错，不能改写错字凑通过。
+
+## Do not
+- 不再备份；不要把部分备份说成完整备份。
+- 不要把内嵌自检或声学回环当成"用户语音问答已验收"。
+- 不要抹掉 FAQ 安全边界、不要删回听失败检查。
+- 原厂 AI 区域覆盖已获授权；不必再问。

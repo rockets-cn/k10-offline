@@ -1,0 +1,129 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0xf (SPI_FAST_FLASH_BOOT)
+configspi:0x00000008
+SPIWP:0x00
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x152c
+load:0x403c8700,len:0xce4
+load:0x403cb700,len:0x2efc
+entry 0x403c8920
+I (7) boot: ESP-IDF v5.5.4-dirty 2nd stage bootloader
+I (7) boot: compile time Dec  1 2026 19:43:33
+I (7) boot: Multicore bootloader
+I (7) boot: chip revision: v0.0
+I (7) boot: efuse block revision: v1.0
+I (7) boot.esp32s3: Boot SPI Speed : 80MHz
+I (7) boot.esp32s3: SPI Mode       : DIO
+I (7) boot.esp32s3: SPI Flash Size : 16MB
+I (7) boot: Enabling RNG early entropy source...
+I (7) boot: Partition Table:
+I (7) boot: ## Label            Usage          Type ST Offset   Length
+I (7) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (7) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (8) boot:  2 factory          factory app      00 00 00020000 00280000
+I (8) boot:  3 asr_model        Unknown data     01 40 002a0000 00711000
+I (8) boot:  4 asr_front        Unknown data     01 41 009b1000 00016000
+I (8) boot:  5 asr_tokens       Unknown data     01 42 009c7000 00002000
+I (8) boot:  6 asr_backend      Unknown data     01 43 009c9000 00319000
+I (8) boot:  7 lingtts_model    Unknown data     01 50 00ce2000 001c0000
+I (8) boot:  8 lingtts_fe       Unknown data     01 51 00ea2000 00087000
+I (8) boot:  9 lingtts_lic      Unknown data     01 52 00f29000 00001000
+I (8) boot: End of partition table
+I (8) esp_image: segment 0: paddr=00020020 vaddr=3c050020 size=add00h (711936) map
+I (54) esp_image: segment 1: paddr=000cdd28 vaddr=3fc9b200 size=022f0h (  8944) load
+I (55) esp_image: segment 2: paddr=000d0020 vaddr=42000020 size=4c8e8h (313576) map
+I (75) esp_image: segment 3: paddr=0011c910 vaddr=3fc9d4f0 size=01200h (  4608) load
+I (76) esp_image: segment 4: paddr=0011db18 vaddr=40378000 size=1310ch ( 78092) load
+I (82) esp_image: segment 5: paddr=00130c2c vaddr=50000000 size=00020h (    32) load
+I (85) boot: Loaded app from partition at offset 0x20000
+I (86) boot: Disabling RNG early entropy source...
+I (86) octal_psram: vendor id    : 0x0d (AP)
+I (86) octal_psram: dev id       : 0x01 (generation 2)
+I (86) octal_psram: density      : 0x03 (64 Mbit)
+I (86) octal_psram: good-die     : 0x01 (Pass)
+I (86) octal_psram: Latency      : 0x01 (Fixed)
+I (86) octal_psram: VCC          : 0x00 (1.8V)
+I (86) octal_psram: SRF          : 0x00 (Slow Refresh)
+I (86) octal_psram: BurstType    : 0x00 ( Wrap)
+I (86) octal_psram: BurstLen     : 0x03 (1024 Byte)
+I (86) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (86) octal_psram: DriveStrength: 0x00 (1/1)
+I (86) MSPI Timing: Enter psram timing tuning
+W MSPI Timing: tuning fail, best point is fallen back to index 5
+I (87) esp_psram: Found 8MB PSRAM device
+I (87) esp_psram: Speed: 80MHz
+I (87) cpu_start: Multicore app
+I (140) esp_psram: SPI SRAM memory test OK
+I (148) cpu_start: Pro cpu start user code
+I (148) cpu_start: cpu freq: 240000000 Hz
+I (148) app_init: Application information:
+I (148) app_init: Project name:     k10_parameter_voice
+I (148) app_init: App version:      1
+I (148) app_init: Compile time:     Dec  1 2026 19:43:46
+I (148) app_init: ELF file SHA256:  26862669d...
+I (148) app_init: ESP-IDF:          v5.5.4-dirty
+I (148) efuse_init: Min chip rev:     v0.0
+I (148) efuse_init: Max chip rev:     v0.99 
+I (148) efuse_init: Chip rev:         v0.0
+I (148) heap_init: Initializing. RAM available for dynamic allocation:
+I (148) heap_init: At 3FC9F360 len 0004A3B0 (296 KiB): RAM
+I (148) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (148) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (148) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator
+I (148) spi_flash: detected chip: generic
+I (148) spi_flash: flash io: dio
+I (149) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (149) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (149) main_task: Started on CPU0
+I (149) esp_psram: Reserving pool of 64K of internal memory for DMA/internal allocations
+I (149) main_task: Calling app_main()
+
+=== boot k10-parameter-voice ===
+BOOT usj_driver=ESP_OK
+I (149) k10: i2c found 0x20
+I (169) k10: expander ok cfg0=0xfc cfg1=0x7f out0=0x00 out1=0x00
+W (169) i2s_common: GPIO 0 is not usable, maybe conflict with others
+W (189) k10: codec probe 0x15 无 ACK
+W (189) k10: codec probe 0x11 无 ACK
+E (189) k10: codec 未找到（0x15/0x11 均无 ACK）
+BOOT board_init=ESP_ERR_NOT_FOUND
+BOOT 板级初始化失败，继续启动以便读取日志
+I (629) lcd: ili9341 240x320 ready (SCLK12 MOSI21 CS14 DC13 @40MHz)
+BOOT lcd_init=ESP_OK
+BOOT backlight=on
+BOOT rec=0x3c10221c speech=0x3c141220
+==== K10 离线参数语音问答 ====
+BOOT codec=0x00 ready=0 lcd=1
+BOOT heap INTERNAL=209795 PSRAM=7863776
+CONSOLE 命令：r=录音3s p=播报 l=回环自测 t=内嵌音频ASR自检 k=按键原始值 h=帮助
+I (629) main_task: Returned from app_main()
+BOOT FFT RAM table=0x3fca0dd0
+ASR CREATE=0 115ms SDK=1.4.0-assistant-demo4
+READY 按住 A 说话；B 停止/重置；长按 B 内嵌自检
+EXP in0=0xff in1=0xff cfg0=0xfc cfg1=0x7f out0=0x01 out1=0x00 A=0 B=0
+BOOT heap INTERNAL=130403 PSRAM=4588108
+KEY 0 -> 1
+---- 开始录音（按住 A 说话，松开结束） ----
+I (1619) k10: 录音起：noise L=0 R=0 thr=200
+[emu] ROM loaded from /Users/rockets/.espressif/tools/esp-rom-elfs/20241011/esp32s3_rev0_rom.elf
+[emu] ROM boot from reset vector 0x40000400
+[script] t=0.800s Gpio(5, false)
+[script] t=2.900s Gpio(5, true)
+
+[emu] stop: Halted — core0 49683810 + core1 62974784 insns in 15.9s wall = 7.1 Minsn/s; emulated 180.000s (43200000000 cycles); 193981 exceptions, 44732 interrupts
+[irq] per core, cpu-int: count (peripheral sources mapped to it)
+  core0 int2        132  sources [79]
+  core0 int3      17995  sources [57]
+  core0 int8        974  sources [96]
+  core0 int9        153  sources [42]
+  core0 int12      5622  sources [71]
+  core1 int0       1861  sources [80]
+  core1 int1      17995  sources [58]
+
+[emu] wrote 2878921 samples (179.93 s) to /Users/rockets/Documents/Codex/2026-12-01/gen-x/work/k10-offline/k10-parameter-voice/sim/key.wav
+[emu] i2s frames out: 2878921 (i2s0 @ 16000 Hz) 0 (i2s1 @ 44100 Hz)
+[emu] k10 tft: 27 RAMWR, 223952 pixels, madctl=0x48 colmod=0x55 inverted=false on=true bbox=Some((0, 0, 239, 319)) top colours [(10a2, 1029c), (1945, 1ef7), (7ff, 735), (e71c, 32c), (8410, c)]; gpio events 211
+[emu] crypto: 0 AES blocks, 194158 SHA blocks, 0 RSA/MPI operations
+[emu] blocks: 9350 built (0 cache flushes) core0, 5006 (0) core1; jit: 14356 compiled, 12690 KB code
+[emu] wrote /Users/rockets/Documents/Codex/2026-12-01/gen-x/work/k10-offline/k10-parameter-voice/sim/key.png

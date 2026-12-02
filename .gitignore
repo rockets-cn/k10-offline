@@ -1,0 +1,15 @@
+# 构建产物
+build/
+sdkconfig.old
+
+# 仿真输出（虚拟 flash、录音、注入音频体积大，可随时重跑生成）
+sim/*.bin
+sim/*.wav
+
+# Python / macOS
+__pycache__/
+*.pyc
+.DS_Store
+
+# 代理记忆备份，不随仓库发布
+evidence/memory-bak/

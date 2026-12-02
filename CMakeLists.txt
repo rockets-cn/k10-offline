@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+option(TEST_FFT_RAM "Use an allocated RAM FFT work table" ON)
+set(LING_SDK_DIR "${CMAKE_CURRENT_LIST_DIR}/../lingasr-assistant-1.4.0-demo4-deps" CACHE PATH "Matched ASR 1.4.0 / TTS 0.4.0 dependencies")
+set(EXTRA_COMPONENT_DIRS "${LING_SDK_DIR}/components/lingasr" "${LING_SDK_DIR}/components/lingtts")
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(k10_parameter_voice)
+lingasr_flash_assets("${LING_SDK_DIR}/assets/asr")
+lingtts_flash_assets("${LING_SDK_DIR}/assets/tts")

@@ -1,0 +1,80 @@
+{
+  "model": "jev-1.14.0",
+  "usage": {
+    "input_tokens": 5350,
+    "output_tokens": 1476
+  },
+  "role": "Development-only classification cross-check, not a firmware runtime dependency",
+  "results": [
+    {
+      "question": "跑程序能用多少内存？",
+      "jev_choice": "ram",
+      "confidence": 0.81,
+      "reviewed_expected": "ram",
+      "agrees": true
+    },
+    {
+      "question": "放程序的空间有多少？",
+      "jev_choice": "flash",
+      "confidence": 1.0,
+      "reviewed_expected": "flash",
+      "agrees": true
+    },
+    {
+      "question": "你是不是没有蓝牙？",
+      "jev_choice": "bluetooth",
+      "confidence": 1.0,
+      "reviewed_expected": "bluetooth",
+      "agrees": true
+    },
+    {
+      "question": "你屏幕多大呀？",
+      "jev_choice": "display",
+      "confidence": 1.0,
+      "reviewed_expected": "display",
+      "agrees": true
+    },
+    {
+      "question": "拍出来的照片多少像素？",
+      "jev_choice": "camera",
+      "confidence": 0.97,
+      "reviewed_expected": "camera",
+      "agrees": true
+    },
+    {
+      "question": "内存和闪存有什么区别？",
+      "jev_choice": "memory_compare",
+      "confidence": 1.0,
+      "reviewed_expected": "memory_compare",
+      "agrees": true
+    },
+    {
+      "question": "屏幕和内存分别多大？",
+      "jev_choice": "multiple",
+      "confidence": 0.92,
+      "reviewed_expected": "multiple",
+      "agrees": true
+    },
+    {
+      "question": "今天外面会下雨吗？",
+      "jev_choice": "unknown",
+      "confidence": 0.36,
+      "reviewed_expected": "unknown",
+      "agrees": true
+    },
+    {
+      "question": "那片上内存呢？",
+      "jev_choice": "sd",
+      "confidence": 0.99,
+      "reviewed_expected": "internal_ram",
+      "agrees": false
+    },
+    {
+      "question": "还能插卡扩容吗？",
+      "jev_choice": "sd",
+      "confidence": 0.87,
+      "reviewed_expected": "sd",
+      "agrees": true
+    }
+  ]
+}

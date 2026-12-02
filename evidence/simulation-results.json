@@ -1,0 +1,66 @@
+[
+  {
+    "reference_asr_text": "我的扩展内存有八招",
+    "mode": "nojit",
+    "text": "你有多大的内存",
+    "roundtrip_text": "我的扩展内存有八丈。",
+    "tts_samples": 28160,
+    "wav": {
+      "rate": 16000,
+      "channels": 1,
+      "width": 2,
+      "frames": 44745,
+      "peak": 6712,
+      "nonzero": 26896
+    },
+    "checks": {
+      "process_ok": true,
+      "create_ok": true,
+      "invalid_input_rejected": true,
+      "transcribe_ok": true,
+      "expected_words": true,
+      "no_panic": true,
+      "done": true,
+      "faq_offline_ram": true,
+      "natural_answer": true,
+      "tts_created": true,
+      "invalid_speed_rejected": true,
+      "synthesized_pcm": true,
+      "cancellation_ok": true,
+      "roundtrip_words": false,
+      "wav_audio": true
+    }
+  },
+  {
+    "reference_asr_text": "我的扩展内存有八招",
+    "mode": "jit",
+    "text": "你有多大的内存",
+    "roundtrip_text": "我的扩展内存有八丈。",
+    "tts_samples": 28160,
+    "wav": {
+      "rate": 16000,
+      "channels": 1,
+      "width": 2,
+      "frames": 44745,
+      "peak": 6712,
+      "nonzero": 26896
+    },
+    "checks": {
+      "process_ok": true,
+      "create_ok": true,
+      "invalid_input_rejected": true,
+      "transcribe_ok": true,
+      "expected_words": true,
+      "no_panic": true,
+      "done": true,
+      "faq_offline_ram": true,
+      "natural_answer": true,
+      "tts_created": true,
+      "invalid_speed_rejected": true,
+      "synthesized_pcm": true,
+      "cancellation_ok": true,
+      "roundtrip_words": false,
+      "wav_audio": true
+    }
+  }
+]

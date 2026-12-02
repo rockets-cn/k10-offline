@@ -1,0 +1,73 @@
+    Unknown data     01 40 002a0000 00711000
+I (28) boot:  4 asr_front        Unknown data     01 41 009b1000 00016000
+I (29) boot:  5 asr_tokens       Unknown data     01 42 009c7000 00002000
+I (29) boot:  6 asr_backend      Unknown data     01 43 009c9000 00319000
+I (29) boot:  7 lingtts_model    Unknown data     01 50 00ce2000 001c0000
+I (30) boot:  8 lingtts_fe       Unknown data     01 51 00ea2000 00087000
+I (30) boot:  9 lingtts_lic      Unknown data     01 52 00f29000 00001000
+I (31) boot: End of partition table
+I (31) esp_image: segment 0: paddr=00020020 vaddr=3c050020 size=a3b40h (670528) map
+I (149) esp_image: segment 1: paddr=000c3b68 vaddr=3fc98200 size=033c0h ( 13248) load
+I (153) esp_image: segment 2: paddr=000c6f30 vaddr=40378000 size=090e8h ( 37096) load
+I (161) esp_image: segment 3: paddr=000d0020 vaddr=42000020 size=48b90h (297872) map
+I (214) esp_image: segment 4: paddr=00118bb8 vaddr=403810e8 size=070c0h ( 28864) load
+I (221) esp_image: segment 5: paddr=0011fc80 vaddr=50000000 size=00020h (    32) load
+I (227) boot: Loaded app from partition at offset 0x20000
+I (227) boot: Disabling RNG early entropy source...
+I (228) octal_psram: vendor id    : 0x0d (AP)
+I (229) octal_psram: dev id       : 0x02 (generation 3)
+I (229) octal_psram: density      : 0x03 (64 Mbit)
+I (229) octal_psram: good-die     : 0x01 (Pass)
+I (229) octal_psram: Latency      : 0x01 (Fixed)
+I (229) octal_psram: VCC          : 0x01 (3V)
+I (230) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (230) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (230) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (230) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (230) octal_psram: DriveStrength: 0x00 (1/1)
+I (231) MSPI Timing: Enter psram timing tuning
+I (232) esp_psram: Found 8MB PSRAM device
+I (232) esp_psram: Speed: 80MHz
+I (232) cpu_start: Multicore app
+I (522) esp_psram: SPI SRAM memory test OK
+I (531) cpu_start: Pro cpu start user code
+I (531) cpu_start: cpu freq: 240000000 Hz
+I (531) app_init: Application information:
+I (531) app_init: Project name:     k10_parameter_voice
+I (531) app_init: App version:      1
+I (532) app_init: Compile time:     Dec  1 2026 19:43:46
+I (532) app_init: ELF file SHA256:  e5c7efcb1...
+I (532) app_init: ESP-IDF:          v5.5.4-dirty
+I (532) efuse_init: Min chip rev:     v0.0
+I (532) efuse_init: Max chip rev:     v0.99 
+I (532) efuse_init: Chip rev:         v0.1
+I (532) heap_init: Initializing. RAM available for dynamic allocation:
+I (533) heap_init: At 3FC9C000 len 0004D710 (309 KiB): RAM
+I (533) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (533) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (533) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator
+I (534) spi_flash: detected chip: gd
+I (534) spi_flash: flash io: dio
+I (535) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (535) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (536) main_task: Started on CPU0
+I (546) esp_psram: Reserving pool of 64K of internal memory for DMA/internal allocations
+I (546) main_task: Calling app_main()
+
+=== boot k10-parameter-voice ===
+I (546) k10: i2c found 0x11
+I (546) k10: i2c found 0x19
+I (546) k10: i2c found 0x20
+I (556) k10: i2c found 0x38
+I (566) k10: expander ok cfg0=0xfc cfg1=0x7f out0=0xfe out1=0x7f
+W (586) k10: codec probe 0x15 无 ACK
+I (626) k10: codec 0x11 init+start 完成
+BOOT board_init=ESP_OK
+I (626) main_task: Returned from app_main()
+==== K10 离线参数语音问答 ====
+BOOT codec=0x11 ready=1
+BOOT heap INTERNAL=286227 PSRAM=8383992
+BOOT FFT RAM table=0x3fced8a0
+ASR CREATE=0 759ms SDK=1.4.0-assistant-demo4
+READY 按住 A 说话；B 停止/重置；长按 B 内嵌自检
+BOOT heap INTERNAL=197783 PSRAM=4850272

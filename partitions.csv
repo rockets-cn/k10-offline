@@ -1,0 +1,12 @@
+# LingASR 1.4.0 + released LingTTS SDK 0.4.0; one shared pruned LTFE dictionary.
+# NVS and PHY addresses retained for existing assistant settings.
+nvs, data, nvs, 0x9000, 0x6000
+phy_init, data, phy, 0xf000, 0x1000
+factory, app, factory, 0x20000, 0x280000
+asr_model, data, 0x40, 0x2a0000, 0x711000
+asr_front, data, 0x41, 0x9b1000, 0x16000
+asr_tokens, data, 0x42, 0x9c7000, 0x2000
+asr_backend, data, 0x43, 0x9c9000, 0x319000
+lingtts_model, data, 0x50, 0xce2000, 0x1c0000
+lingtts_fe, data, 0x51, 0xea2000, 0x87000
+lingtts_lic, data, 0x52, 0xf29000, 0x1000

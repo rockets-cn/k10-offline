@@ -1,0 +1,91 @@
+    Unknown data     01 40 002a0000 00711000
+I (28) boot:  4 asr_front        Unknown data     01 41 009b1000 00016000
+I (28) boot:  5 asr_tokens       Unknown data     01 42 009c7000 00002000
+I (29) boot:  6 asr_backend      Unknown data     01 43 009c9000 00319000
+I (29) boot:  7 lingtts_model    Unknown data     01 50 00ce2000 001c0000
+I (30) boot:  8 lingtts_fe       Unknown data     01 51 00ea2000 00087000
+I (30) boot:  9 lingtts_lic      Unknown data     01 52 00f29000 00001000
+I (30) boot: End of partition table
+I (31) esp_image: segment 0: paddr=00020020 vaddr=3c050020 size=a4778h (673656) map
+I (150) esp_image: segment 1: paddr=000c47a0 vaddr=3fc99000 size=033c0h ( 13248) load
+I (153) esp_image: segment 2: paddr=000c7b68 vaddr=40378000 size=084b0h ( 33968) load
+I (161) esp_image: segment 3: paddr=000d0020 vaddr=42000020 size=495e8h (300520) map
+I (214) esp_image: segment 4: paddr=00119610 vaddr=403804b0 size=08b00h ( 35584) load
+I (222) esp_image: segment 5: paddr=00122118 vaddr=50000000 size=00020h (    32) load
+I (229) boot: Loaded app from partition at offset 0x20000
+I (229) boot: Disabling RNG early entropy source...
+I (230) octal_psram: vendor id    : 0x0d (AP)
+I (230) octal_psram: dev id       : 0x02 (generation 3)
+I (231) octal_psram: density      : 0x03 (64 Mbit)
+I (231) octal_psram: good-die     : 0x01 (Pass)
+I (231) octal_psram: Latency      : 0x01 (Fixed)
+I (231) octal_psram: VCC          : 0x01 (3V)
+I (232) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (232) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (232) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (232) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (233) octal_psram: DriveStrength: 0x00 (1/1)
+I (233) MSPI Timing: Enter psram timing tuning
+I (234) esp_psram: Found 8MB PSRAM device
+I (234) esp_psram: Speed: 80MHz
+I (234) cpu_start: Multicore app
+I (524) esp_psram: SPI SRAM memory test OK
+I (533) cpu_start: Pro cpu start user code
+I (533) cpu_start: cpu freq: 240000000 Hz
+I (533) app_init: Application information:
+I (533) app_init: Project name:     k10_parameter_voice
+I (533) app_init: App version:      1
+I (534) app_init: Compile time:     Dec  1 2026 19:43:46
+I (534) app_init: ELF file SHA256:  443c0d5f9...
+I (534) app_init: ESP-IDF:          v5.5.4-dirty
+I (534) efuse_init: Min chip rev:     v0.0
+I (534) efuse_init: Max chip rev:     v0.99 
+I (534) efuse_init: Chip rev:         v0.1
+I (535) heap_init: Initializing. RAM available for dynamic allocation:
+I (535) heap_init: At 3FC9CE08 len 0004C908 (306 KiB): RAM
+I (535) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (535) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (535) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator
+I (536) spi_flash: detected chip: gd
+I (536) spi_flash: flash io: dio
+I (537) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (537) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (537) main_task: Started on CPU0
+I (547) esp_psram: Reserving pool of 64K of internal memory for DMA/internal allocations
+I (547) main_task: Calling app_main()
+
+=== boot k10-parameter-voice ===
+BOOT usj_driver=ESP_OK
+I (547) k10: i2c found 0x11
+I (547) k10: i2c found 0x19
+I (557) k10: i2c found 0x20
+I (557) k10: i2c found 0x38
+I (567) k10: expander ok cfg0=0xfc cfg1=0x7f out0=0xfe out1=0x7f
+W (587) k10: codec probe 0x15 无 ACK
+I (627) k10: codec 0x11 init+start 完成
+BOOT board_init=ESP_OK
+BOOT rec buffer=0x3c102210
+==== K10 离线参数语音问答 ====
+CONSOLE 命令：r=录音3s p=播报 l=回环自测 t=内嵌音频ASR自检 k=按键原始值 h=帮助
+BOOT codec=0x11 ready=1
+I (627) main_task: Returned from app_main()
+BOOT heap INTERNAL=255179 PSRAM=8121840
+BOOT FFT RAM table=0x3fc9e870
+ASR CREATE=0 759ms SDK=1.4.0-assistant-demo4
+READY 按住 A 说话；B 停止/重置；长按 B 内嵌自检
+EXP in0=0x06 in1=0x38 cfg0=0xfc cfg1=0x7f out0=0xfe out1=0x7f A=0 B=0
+BOOT heap INTERNAL=175799 PSRAM=4846172
+==== 内嵌音频自检（不依赖麦克风） ====
+SELFTEST embedded=25541 samples
+ASR STATUS=0 4728ms TEXT=你有多大的内存
+FAQ TOPIC=ram MATCHED=1 ONLINE=0
+FAQ SPEECH=我的扩展内存有八兆。
+TTS CREATE=0 796ms INTERNAL=175475 PSRAM=4583828
+TTS SPEAK=0 2394ms SAMPLES=28160 PEAK=13425 NONZERO=27646 STOP=0 IO_ERR=0
+REFERENCE STATUS=0 TEXT=我的扩展内存有八招
+CMD loopback: 播报 "我的扩展内存有八兆。" 同时录音 4s
+TTS CREATE=0 796ms INTERNAL=158719 PSRAM=4583828
+I (56957) k10: 录音起：noise L=115 R=112 ch=0 thr=545
+TTS SPEAK=0 2389ms SAMPLES=28160 PEAK=13425 NONZERO=27646 STOP=0 IO_ERR=0
+I (61097) k10: 录音结束：64000 样点(4.00s) peak=4305 speech=828 reason=max length
+CMD LOOPBACK n=64000 peak=4305 rms=155 noise=115 speech=828 ch=0 reason=max length

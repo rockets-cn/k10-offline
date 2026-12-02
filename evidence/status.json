@@ -1,0 +1,30 @@
+{
+  "offline_text_questions": 106,
+  "boundary_checks": 520,
+  "sanitizer_trials": 2048,
+  "firmware_modes": [
+    {
+      "mode": "nojit",
+      "passed": 14,
+      "failed_checks": [
+        "roundtrip_words"
+      ],
+      "asr_question": "你有多大的内存",
+      "tts_input": "我的扩展内存有八兆。",
+      "asr_of_tts": "我的扩展内存有八丈。",
+      "asr_of_independent_reference": "我的扩展内存有八招"
+    },
+    {
+      "mode": "jit",
+      "passed": 14,
+      "failed_checks": [
+        "roundtrip_words"
+      ],
+      "asr_question": "你有多大的内存",
+      "tts_input": "我的扩展内存有八兆。",
+      "asr_of_tts": "我的扩展内存有八丈。",
+      "asr_of_independent_reference": "我的扩展内存有八招"
+    }
+  ],
+  "strict_verification_passed": false
+}
