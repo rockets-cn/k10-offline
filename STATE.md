@@ -10,4 +10,5 @@
 - 关键事实：真实麦克风在**右声道（ch=1）**，按语音段能量选声道；屏幕面板倒装，**0x48=180°、0xC8=左右镜像、0x88=正、0x08=上下镜像**。
 - 已知限制：ASR 固定 4s 窗口，单次约 4.7s；TTS 创建 794ms + 合成 0.74× 实时，一轮约 8~9s。短句/远场偶发识别不准。回答区固定 5 行、短回答时下半屏空。
 - 仿真：`scripts/sim_run.py` 可跑 `--board unihiker-k10`（ILI9341 与 XL9535 已建模，可截图出音频），但**无 ES7243 模型、I2S RX 取不到帧**，录音只能在真机验；仿真里 TTS 合成 545ms，复现不了真机断续。
-- 版本控制：该应用目录没有 .git，未发布。ESP-IDF 为 5.5.4-dirty，SDK 要求 5.5.6，未验证。
+- 版本控制：仓库 <https://github.com/rockets-cn/k10-offline>（public），**主副本 `~/github/k10-offline`**；`deps/`（SDK 14MB）与 `build/` 不入库。原开发目录 Codex/…/k10-parameter-voice 保留为历史现场，改代码前先确认在哪一份上改。
+- 2026-12-02 迁移验证：在 `~/github/k10-offline` 从零构建（0x110e00，余 57%）→ `app-flash` 写入 → 重启 `board_init=ESP_OK`、codec 0x11、lcd ready、backlight on → 串口 `t` 自检：ASR 4722ms 识别「你有多大的内存」→ FAQ ram → TTS 28160 样点 → 播放 1629ms `ESP_OK` 未打断。与旧目录产物仅差 app 版本串（`v5.5.4-dirty` vs `549292c-dirty`）与镜像尾部哈希。

@@ -1,5 +1,10 @@
 # Continue — K10 屏幕与语音
 
+## 2026-12-02 仓库化与主副本迁移
+- 已发布 <https://github.com/rockets-cn/k10-offline>；主副本改为 `~/github/k10-offline`，Codex 旧目录保留但不再作为主开发位置。
+- 该副本已做闭环验证：`./build.sh` 从零构建 → `app-flash` → 重启 → 串口 `t` 自检通过（ASR 4722ms / FAQ ram / TTS 28160 样点 / 播放 1629ms 未打断）；`scripts/sim_run.py` 在本目录也能跑（`sim/reloc.png`）。
+- 依赖与路径已去硬编码：SDK 找 `deps/`（`get-assistant-deps.py --destination deps/lingasr-assistant-1.4.0-demo4-deps`）；串口脚本自动探测 `/dev/cu.usbmodem*`（实测会从 11201 变 11101），可用 `K10_PORT` 指定。
+
 ## Last action
 本轮加屏幕、修断续，仿真验完再上真机，均已通过：
 - **语音断续已修**：TTS 合成 0.74× 实时，旧代码边合成边写 I2S 会 DMA 饿死。改成回调只累积到 PSRAM，`speak()` 返回后整段播（`k10_audio_play_guarded`，B 键可打断），DMA 提到 8×512。真机 67360 样本播 4095ms、47840 样本播 2865ms，用户确认连贯。
